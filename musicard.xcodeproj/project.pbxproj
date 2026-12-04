@@ -413,7 +413,6 @@
 				DEVELOPMENT_TEAM = 7TW726HC7K;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = musicard/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Apple Music-toegang is nodig om de nummers af te spelen.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Camera-toegang is nodig om Hitster QR codes te scannen.";
@@ -450,7 +449,6 @@
 				DEVELOPMENT_TEAM = 7TW726HC7K;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = musicard/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Apple Music-toegang is nodig om de nummers af te spelen.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Camera-toegang is nodig om Hitster QR codes te scannen.";

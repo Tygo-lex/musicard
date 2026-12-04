@@ -31,16 +31,14 @@ git clone https://github.com/yourusername/musicard.git
 cd musicard
 ```
 
-### 2. Configure API Keys
-To protect your API keys, the `Info.plist` containing the Developer Token is ignored by git.
+### 2. Enable MusicKit
+No developer token is needed. MusicKit on iOS generates and renews tokens automatically.
 
-1. Locate `musicard/Info.example.plist`.
-2. Duplicate it and rename the copy to `Info.plist`.
-3. Open `Info.plist` and replace `YOUR_DEVELOPER_TOKEN_HERE` with your actual Apple Music Developer Token.
+1. In the Apple Developer portal, open your App ID (Identifiers) and enable **MusicKit** under *App Services*.
+2. Make sure the bundle identifier in Xcode matches that App ID.
 
-> **Tip:** We recommend using [amtn (Apple Music Token Node)](https://github.com/sheminusminus/apple-music-token-node) to easily generate your developer token.
->
-> *Note: I am currently working on automatic token management for future updates.*
+### Adding an edition
+Add `<name>.txt` to `musicard/Resources` (one `Artist - Title` per line, line N = card N; optionally `Artist - Title | ISRC` for an exact match) and add a case with its filename and QR edition code to `SongListType` in `musicard/Models/SongEntry.swift`.
 
 ### 3. Build and Run
 Open `musicard.xcodeproj` in Xcode and run the app on your physical device (Camera access is required for scanning).

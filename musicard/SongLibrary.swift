@@ -12,13 +12,10 @@ final class SongLibrary: ObservableObject {
     }
 
     private func loadSongs() {
-        lists[.standard] = loadList(filename: "list", type: .standard)
-        lists[.xmas] = loadList(filename: "xmas", type: .xmas)
-        lists[.movies] = loadList(filename: "movi", type: .movies)
-        lists[.schlager] = loadList(filename: "schl", type: .schlager)
-        lists[.guiltyPleasure] = loadList(filename: "gupl", type: .guiltyPleasure)
-        
-        // Populate default entries for backward compatibility or debugging
+        for type in SongListType.allCases {
+            lists[type] = loadList(filename: type.filename, type: type)
+        }
+
         entries = lists[.standard] ?? []
     }
 
@@ -41,20 +38,17 @@ final class SongLibrary: ObservableObject {
     }
 
     func song(for code: String) -> SongEntry? {
-        // Determine list type based on URL pattern
-        let type: SongListType
-        if code.contains("aaaa0037") {
-            type = .xmas
-        } else if code.contains("aaaa0027") {
-            type = .movies
-        } else if code.contains("aaaa0007") {
-            type = .schlager
-        } else if code.contains("aaaa0006") {
-            type = .guiltyPleasure
-        } else {
-            type = .standard
+        // Editiecode (bv. aaaa0037) uit de URL halen. Onbekende code: standaardlijst,
+        // zoals voorheen (het URL-formaat van de originele editie is niet bekend).
+        var type = SongListType.standard
+        if let range = code.range(of: "aaaa[0-9]{4}", options: [.regularExpression, .caseInsensitive]) {
+            if let known = SongListType.from(editionCode: String(code[range])) {
+                type = known
+            } else {
+                print("Onbekende Hitster-editie \(code[range]), standaardlijst gebruikt")
+            }
         }
-        
+
         guard let id = extractIdentifier(from: code) else { return nil }
         
         let list = lists[type] ?? []
