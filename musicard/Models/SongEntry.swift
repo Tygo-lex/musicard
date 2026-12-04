@@ -1,11 +1,39 @@
 import Foundation
 
-enum SongListType: String {
+/// Een Hitster-editie. Nieuwe editie toevoegen: zet `<bestand>.txt` in Resources
+/// (één regel per kaart, "Artiest - Titel", regel N = kaart N) en voeg hier een case toe.
+enum SongListType: String, CaseIterable {
     case standard
     case xmas
     case movies
     case schlager
     case guiltyPleasure
+
+    /// Bestandsnaam (zonder .txt) in de app-bundle.
+    var filename: String {
+        switch self {
+        case .standard: return "list"
+        case .xmas: return "xmas"
+        case .movies: return "movi"
+        case .schlager: return "schl"
+        case .guiltyPleasure: return "gupl"
+        }
+    }
+
+    /// Editiecode zoals die in de QR-URL staat. `nil` voor de originele editie.
+    var editionCode: String? {
+        switch self {
+        case .standard: return nil
+        case .xmas: return "aaaa0037"
+        case .movies: return "aaaa0027"
+        case .schlager: return "aaaa0007"
+        case .guiltyPleasure: return "aaaa0006"
+        }
+    }
+
+    static func from(editionCode code: String) -> SongListType? {
+        allCases.first { $0.editionCode == code.lowercased() }
+    }
 }
 
 struct SongEntry: Identifiable, Hashable {
@@ -18,27 +46,23 @@ struct SongEntry: Identifiable, Hashable {
         self.id = id
         self.listType = listType
 
-        let components = rawLine.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: true)
-        if let first = components.first {
-            artist = first.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Splits op " - " zodat artiesten als "Run-D.M.C." heel blijven.
+        let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines.union(["\u{FEFF}"]))
+        if let range = line.range(of: " - ") {
+            artist = line[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+            title = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
         } else {
-            artist = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-
-        if components.count > 1 {
-            title = components[1].trimmingCharacters(in: .whitespacesAndNewlines)
-        } else {
-            title = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+            artist = line
+            title = line
         }
     }
-    
-    // Hashable implementation to distinguish between same IDs in different lists
+
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
         hasher.combine(listType)
     }
-    
+
     static func == (lhs: SongEntry, rhs: SongEntry) -> Bool {
-        return lhs.id == rhs.id && lhs.listType == rhs.listType
+        lhs.id == rhs.id && lhs.listType == rhs.listType
     }
 }

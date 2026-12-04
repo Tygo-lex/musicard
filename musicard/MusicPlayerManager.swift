@@ -47,13 +47,10 @@ final class MusicPlayerManager: ObservableObject {
         print("🎵 Starting playback for: \(entry.artist) - \(entry.title)")
 
         do {
-            // Run authorization and token fetch in parallel
-            async let authTask: Void = ensureAuthorization()
-            async let tokenTask = MusicTokenManager.shared.ensureTokens()
-            
-            try await authTask
-            _ = try await tokenTask
-            
+            // MusicKit regelt developer- en user-tokens zelf (automatic token generation),
+            // inclusief verversen. Alleen gebruikersautorisatie is nodig.
+            try await ensureAuthorization()
+
             let song = try await resolveSong(for: entry)
             print("  ↳ Found song: \(song.title)")
             try await queueAndPlay(song)
@@ -62,9 +59,7 @@ final class MusicPlayerManager: ObservableObject {
         } catch {
             print("❌ MusicPlayerManager error: \(error)")
             print("   Error type: \(type(of: error))")
-            if let tokenError = error as? MusicTokenManager.TokenError {
-                statusMessage = tokenError.localizedDescription
-            } else if let playbackError = error as? PlaybackError {
+            if let playbackError = error as? PlaybackError {
                 statusMessage = playbackError.localizedDescription
             } else if let localized = error as? LocalizedError, let description = localized.errorDescription {
                 statusMessage = description
