@@ -38,19 +38,17 @@ final class SongLibrary: ObservableObject {
     }
 
     func song(for code: String) -> SongEntry? {
-        // Editiecode (bv. aaaa0037) uit de URL halen. Onbekende editie: geen gok
-        // op de standaardlijst, anders speelt de app een verkeerd nummer af.
-        let type: SongListType
+        // Editiecode (bv. aaaa0037) uit de URL halen. Onbekende code: standaardlijst,
+        // zoals voorheen (het URL-formaat van de originele editie is niet bekend).
+        var type = SongListType.standard
         if let range = code.range(of: "aaaa[0-9]{4}", options: [.regularExpression, .caseInsensitive]) {
-            guard let known = SongListType.from(editionCode: String(code[range])) else {
-                print("Onbekende Hitster-editie: \(code[range])")
-                return nil
+            if let known = SongListType.from(editionCode: String(code[range])) {
+                type = known
+            } else {
+                print("Onbekende Hitster-editie \(code[range]), standaardlijst gebruikt")
             }
-            type = known
-        } else {
-            type = .standard
         }
-        
+
         guard let id = extractIdentifier(from: code) else { return nil }
         
         let list = lists[type] ?? []
