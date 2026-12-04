@@ -27,14 +27,22 @@ final class MusicPlayerManager: ObservableObject {
             return cached
         }
 
-        var searchRequest = MusicCatalogSearchRequest(
-            term: "\(entry.artist) \(entry.title)",
-            types: [Song.self]
-        )
-        searchRequest.limit = 1  // Only need the first result
+        // 1. ISRC bekend: exacte opname, geen gok.
+        if let isrc = entry.isrc {
+            let request = MusicCatalogResourceRequest<Song>(matching: \.isrc, equalTo: isrc)
+            if let match = try await request.response().items.first {
+                cache[entry] = match
+                return match
+            }
+        }
+
+        // 2. Zoeken en de beste kandidaat kiezen in plaats van blind het eerste resultaat.
+        let title = SongMatcher.cleanTitle(entry.title)
+        var searchRequest = MusicCatalogSearchRequest(term: "\(entry.artist) \(title)", types: [Song.self])
+        searchRequest.limit = 15
         let response = try await searchRequest.response()
 
-        guard let match = response.songs.first else {
+        guard let match = SongMatcher.best(in: Array(response.songs), for: entry) else {
             throw PlaybackError.songNotFound
         }
 

@@ -38,7 +38,7 @@ No developer token is needed. MusicKit on iOS generates and renews tokens automa
 2. Make sure the bundle identifier in Xcode matches that App ID.
 
 ### Adding an edition
-Add `<name>.txt` to `musicard/Resources` (one `Artist - Title` per line, line N = card N) and add a case with its filename and QR edition code to `SongListType` in `musicard/Models/SongEntry.swift`.
+Add `<name>.txt` to `musicard/Resources` (one `Artist - Title` per line, line N = card N; optionally `Artist - Title | ISRC` for an exact match) and add a case with its filename and QR edition code to `SongListType` in `musicard/Models/SongEntry.swift`.
 
 ### 3. Build and Run
 Open `musicard.xcodeproj` in Xcode and run the app on your physical device (Camera access is required for scanning).

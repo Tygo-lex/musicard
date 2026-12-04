@@ -41,13 +41,21 @@ struct SongEntry: Identifiable, Hashable {
     let listType: SongListType
     let artist: String
     let title: String
+    /// Optionele ISRC (exacte opname). Formaat in de lijst: "Artiest - Titel | ISRC".
+    let isrc: String?
 
     init(id: Int, listType: SongListType = .standard, rawLine: String) {
         self.id = id
         self.listType = listType
 
         // Splits op " - " zodat artiesten als "Run-D.M.C." heel blijven.
-        let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines.union(["\u{FEFF}"]))
+        var line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines.union(["\u{FEFF}"]))
+        if let range = line.range(of: #"\|\s*[A-Za-z]{2}[A-Za-z0-9]{3}[0-9]{7}$"#, options: .regularExpression) {
+            isrc = line[range].dropFirst().trimmingCharacters(in: .whitespaces).uppercased()
+            line = line[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+        } else {
+            isrc = nil
+        }
         if let range = line.range(of: " - ") {
             artist = line[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
             title = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
