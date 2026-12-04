@@ -15,5 +15,3 @@ xcuserdata/
 build/
 DerivedData/
 
-# Secrets (Local configuration)
-musicard/Info.plist
